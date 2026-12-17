@@ -192,10 +192,11 @@ class WhmLoader:
         # embedded node trees keep their default name: ID.rename() on an embedded
         # tree corrupts bpy.data.node_groups once several node groups exist
         # (Blender 5.2), crashing on the next full datablock free
+        roughness = 1 / (math.log2(roughness_data) + 1) if roughness_data > 1 else 0
         material_data = materials.MaterialInfo(
             default_color=mathutils.Color(i / 255. for i in default_color),
-            roughness_value=1 / (math.log2(roughness_data) + 1) if roughness_data > 1 else 0,
-            default_specilar_mask_value=specilar_mask_value / 255.,
+            roughness_value=roughness,
+            default_specilar_mask_value=specilar_mask_value / 255. if roughness > 0 else 0,
         )
         for channel in channels:
             if (texture_name := channel['texture_name'].lower()) == '':
@@ -979,7 +980,7 @@ class WhmLoader:
             self.messages.append(('WARNING', f'It looks like no resources were loaded. Make sure the "Mod folder" in the Add-on properties is set correctly'))
 
     def load_teamcolor(self, path: pathlib.Path | str) -> dict:
-        from .slpp import slpp as lua
+        from ..slpp import slpp as lua
 
         with open(path, 'r') as f:
             text = f.read()
